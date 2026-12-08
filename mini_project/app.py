@@ -1,5 +1,6 @@
 import io
 import os
+from pathlib import Path
 import re
 import zipfile
 
@@ -7,6 +8,9 @@ import pandas as pd
 import streamlit as st
 from groq import Groq
 
+
+APP_DIR = Path(__file__).resolve().parent
+SAMPLE_DATA_PATH = APP_DIR / "data" / "donations.csv"
 
 REQUIRED_COLUMNS = [
     "donation_id",
@@ -145,7 +149,10 @@ if not use_sample:
 
 df = None
 if use_sample:
-    df = load_csv("data/donations.csv")
+    if not SAMPLE_DATA_PATH.exists():
+        st.error(f"Sample CSV not found at: {SAMPLE_DATA_PATH}")
+        st.stop()
+    df = load_csv(SAMPLE_DATA_PATH)
 elif uploaded_file is not None:
     df = load_csv(uploaded_file)
 
